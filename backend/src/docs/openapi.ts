@@ -69,6 +69,15 @@ const postIdParam = pathId(
   "postId",
   "**POST id**: the `id` of a POST (not a user id). Copy it from `post.id` in: create post, feed, a profile's post list, or `post.id` inside a share.",
 );
+// GET /api/posts/{postId} only: accepts the uuid OR the 8-char short code from a share link
+const postIdOrCodeParam = {
+  name: "postId",
+  in: "path",
+  required: true,
+  description:
+    "**POST id OR short code**: either the post's `id` (uuid) or its 8-char `shortCode` (the part after `/p/` in a share link, e.g. `aZ3k9Qx2`).",
+  schema: { type: "string" },
+};
 const commentIdParam = pathId(
   "commentId",
   "**COMMENT id**: the `id` of a COMMENT (not the post id, not a user id). Copy it from `comments[].id` in `GET /api/posts/{postId}/comments`, or `comment.id` from create comment.",
@@ -204,6 +213,11 @@ export const openapiSpec = {
         type: "object",
         properties: {
           id: { type: "string", format: "uuid", description: "POST id (use it as `postId` in /api/posts/{postId}/...)" },
+          shortCode: {
+            type: "string",
+            description: "8-char code for the SHARE LINK /p/{shortCode}. Open it with GET /api/posts/{shortCode}. Links only: every other route still needs `id`",
+            example: "aZ3k9Qx2",
+          },
           imageUrl: {
             type: "string",
             description: "COVER picture: the first slide's image, or its thumbnail if the first slide is a video (use it for grids/previews)",
@@ -250,6 +264,11 @@ export const openapiSpec = {
         type: "object",
         properties: {
           id: { type: "string", format: "uuid", description: "POST id (use it as `postId` in /api/posts/{postId}/...)" },
+          shortCode: {
+            type: "string",
+            description: "8-char code for the SHARE LINK /p/{shortCode}. Open it with GET /api/posts/{shortCode}. Links only: every other route still needs `id`",
+            example: "aZ3k9Qx2",
+          },
           imageUrl: {
             type: "string",
             description: "COVER picture: the first slide's image, or its thumbnail if the first slide is a video (use it for grids/previews)",
@@ -337,6 +356,11 @@ export const openapiSpec = {
         type: "object",
         properties: {
           id: { type: "string", format: "uuid", description: "POST id (use it as `postId` to open the post)" },
+          shortCode: {
+            type: "string",
+            description: "8-char code for the SHARE LINK /p/{shortCode}. Open it with GET /api/posts/{shortCode}. Links only: every other route still needs `id`",
+            example: "aZ3k9Qx2",
+          },
           imageUrl: {
             type: "string",
             description: "COVER picture: the first slide's image, or its thumbnail if the first slide is a video (use it for grids/previews)",
@@ -573,17 +597,17 @@ export const openapiSpec = {
     "/api/posts/{postId}": {
       get: {
         tags: ["Posts"],
-        summary: "Get one post by id",
+        summary: "Get one post by id or short code",
         description: howTo({
           route: "GET /api/posts/{postId}",
           login: true,
-          send: "The **post id** (`postId`) in the URL (copy it from the create post response or a profile list).",
-          example: "/api/posts/3f1c2a9e-1b2c-4d5e-8f90-123456789abc",
+          send: "The post's **id** (uuid) OR its 8-char **shortCode** in the URL (copy either from create post, feed or a profile list; the short code is also the end of a share link `/p/aZ3k9Qx2`).",
+          example: "/api/posts/aZ3k9Qx2   or   /api/posts/3f1c2a9e-1b2c-4d5e-8f90-123456789abc",
           notes: "Used when you open one post (tap in a grid, shared link, notification). Returns the post with its author, `media` (every slide in order), `likeCount`, and `likedByMe` (true if YOU liked it).",
         }),
         security: secured,
         parameters: [
-          postIdParam,
+          postIdOrCodeParam,
         ],
         responses: {
           200: json("The post", {
@@ -591,7 +615,7 @@ export const openapiSpec = {
             properties: { post: ref("PostDetail") },
           }),
           401: unauthorized,
-          404: err("No post with this id"),
+          404: err("No post with this id or short code"),
           500: serverError,
         },
       },

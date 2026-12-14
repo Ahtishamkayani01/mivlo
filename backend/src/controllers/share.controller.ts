@@ -76,6 +76,7 @@ export async function getInbox(req: Request, res: Response) {
         post: {
           select: {
             id: true,
+            shortCode: true,
             imageUrl: true,
             caption: true,
             author: { select: { id: true, username: true, avatarUrl: true } },
@@ -110,6 +111,7 @@ export async function getSent(req: Request, res: Response) {
         post: {
           select: {
             id: true,
+            shortCode: true,
             imageUrl: true,
             caption: true,
             author: { select: { id: true, username: true, avatarUrl: true } },

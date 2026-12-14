@@ -2,6 +2,10 @@ import clsx, { type ClassValue } from "clsx";
 
 export const cn = (...c: ClassValue[]) => clsx(c);
 
+// Post page URL uses the 8-char shortCode: /p/aZ3k9Qx2 (backend also accepts the uuid)
+export const postPath = (post: { shortCode: string }) => `/p/${post.shortCode}`;
+export const postUrl = (post: { shortCode: string }) => `${location.origin}${postPath(post)}`;
+
 // "2m", "3h", "5d", then a date
 export function timeAgo(iso: string): string {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);

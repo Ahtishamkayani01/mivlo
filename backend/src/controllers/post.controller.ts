@@ -3,8 +3,17 @@ import { prisma } from "../config/db";
 import { CAPTION_MAX, MESSAGES } from "../constants/message";
 import { deleteMedia, uploadPostImage, uploadPostVideo } from "../services/upload.service";
 import { cursorArgs, getNextCursor, getPageParams } from "../utils/pagination";
-import { MediaType } from "../generated/prisma/client";
+import { MediaType, Prisma } from "../generated/prisma/client";
 import { mediaSelect } from "../utils/postMedia";
+import { generateShortCode, isShortCode } from "../utils/shortCode";
+
+// P2002 on Post = the random shortCode already exists (id is a uuid, never clashes)
+const SHORT_CODE_TRIES = 3;
+function isUniqueClash(err: unknown) {
+  return (
+    err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002"
+  );
+}
 
 type UploadedMedia = {
   type: MediaType;
@@ -63,10 +72,12 @@ export async function createPost(req: Request, res: Response) {
     }
 
     // 3. Save Post + all PostMedia in ONE query (Prisma runs it as a transaction)
+    //    New random shortCode on each try, in case one is already taken
     const first = uploaded[0];
-    try {
-      const post = await prisma.post.create({
+    const save = () =>
+      prisma.post.create({
         data: {
+          shortCode: generateShortCode(),
           imageUrl: first.thumbnailUrl ?? first.url, // cover
           caption: caption || null,
           authorId: req.userId!,
@@ -86,6 +97,16 @@ export async function createPost(req: Request, res: Response) {
         },
       });
 
+    try {
+      let post: Awaited<ReturnType<typeof save>> | undefined;
+      for (let attempt = 1; !post; attempt++) {
+        try {
+          post = await save();
+        } catch (err) {
+          if (!isUniqueClash(err) || attempt >= SHORT_CODE_TRIES) throw err;
+        }
+      }
+
       const { postMedias, ...rest } = post;
       return res.status(201).json({
         message: MESSAGES.POST.CREATED,
@@ -103,12 +124,12 @@ export async function createPost(req: Request, res: Response) {
   }
 }
 
-// GET /api/posts/:id
+// GET /api/posts/:id   (:id = post uuid OR its 8-char shortCode, e.g. /p/aZ3k9Qx2)
 export async function getPostById(req: Request, res: Response) {
   try {
     const id = req.params.id as string;
     const post = await prisma.post.findUnique({
-      where: { id },
+      where: isShortCode(id) ? { shortCode: id } : { id },
       include: {
         author: {
           select: { id: true, username: true, avatarUrl: true },

@@ -13,10 +13,10 @@ export const postApi = api.injectEndpoints({
       invalidatesTags: ["Feed", "UserPosts", "Profile"],
     }),
 
-    // GET /posts/:postId
+    // GET /posts/:postIdOrCode   (the /p/[postId] page passes the 8-char shortCode)
     getPost: builder.query<{ post: PostDetail }, string>({
-      query: (postId) => `/posts/${postId}`,
-      providesTags: (_r, _e, postId) => [{ type: "Post", id: postId }],
+      query: (postIdOrCode) => `/posts/${postIdOrCode}`,
+      providesTags: (r, _e, arg) => [{ type: "Post", id: r?.post.id ?? arg }],
     }),
 
     // PATCH /posts/:postId   { caption }

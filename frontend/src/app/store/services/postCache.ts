@@ -38,13 +38,15 @@ export function patchPostEverywhere(
       ),
     );
   }
-  // single post page
-  undos.push(
-    dispatch(
-      util.updateQueryData("getPost", postId, (draft: any) => {
-        if (draft?.post) change(draft.post);
-      }),
-    ),
-  );
+  // single post page: cached by the URL value (shortCode or uuid), so check the post's real id
+  for (const arg of util.selectCachedArgsForQuery(state, "getPost")) {
+    undos.push(
+      dispatch(
+        util.updateQueryData("getPost", arg, (draft: any) => {
+          if (draft?.post?.id === postId) change(draft.post);
+        }),
+      ),
+    );
+  }
   return () => undos.forEach((u) => u.undo());
 }

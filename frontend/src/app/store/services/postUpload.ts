@@ -83,13 +83,13 @@ function send(id: string, dispatch: AppDispatch, getState: () => RootState) {
   xhr.upload.onload = () => dispatch(uploadProcessing(id));
 
   xhr.onload = () => {
-    let body: { message?: string; post?: { id: string } } = {};
+    let body: { message?: string; post?: { id: string; shortCode: string } } = {};
     try {
       body = JSON.parse(xhr.responseText);
     } catch {}
 
     if (xhr.status === 201 && body.post) {
-      dispatch(uploadDone({ id, postId: body.post.id }));
+      dispatch(uploadDone({ id, shortCode: body.post.shortCode }));
       // refresh every list that should now show the new post
       dispatch(api.util.invalidateTags(["Feed", "UserPosts", "Profile"]));
       const p = pending.get(id);

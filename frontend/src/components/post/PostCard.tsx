@@ -6,7 +6,7 @@ import type { FeedPost } from "@/app/store/types";
 import { useAppDispatch } from "@/app/store/hooks";
 import { openShare } from "@/app/store/slices/uiSlice";
 import Avatar from "@/components/ui/Avatar";
-import { formatCount, timeAgo } from "@/lib/utils";
+import { formatCount, postPath, timeAgo } from "@/lib/utils";
 import LikeButton, { useToggleLike } from "./LikeButton";
 import LikesModal from "./LikesModal";
 import PostMenu from "./PostMenu";
@@ -54,7 +54,7 @@ export default function PostCard({ post, priority }: { post: FeedPost; priority?
 
       <div className="flex items-center gap-1 px-2 pt-2">
         <LikeButton postId={post.id} likedByMe={post.likedByMe} />
-        <Link href={`/p/${post.id}`} aria-label="Comments" className="rounded-full p-1.5 transition-transform hover:scale-110">
+        <Link href={postPath(post)} aria-label="Comments" className="rounded-full p-1.5 transition-transform hover:scale-110">
           <MessageCircle className="size-6" />
         </Link>
         <button onClick={() => dispatch(openShare(post.id))} aria-label="Send to someone" className="rounded-full p-1.5 transition-transform hover:scale-110">
@@ -70,7 +70,7 @@ export default function PostCard({ post, priority }: { post: FeedPost; priority?
         )}
         {post.caption && <Caption username={post.author.username} text={post.caption} />}
         {post.commentCount > 0 && (
-          <Link href={`/p/${post.id}`} className="block text-muted">
+          <Link href={postPath(post)} className="block text-muted">
             View {post.commentCount === 1 ? "1 comment" : `all ${formatCount(post.commentCount)} comments`}
           </Link>
         )}

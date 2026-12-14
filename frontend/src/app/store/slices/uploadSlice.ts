@@ -13,7 +13,7 @@ export type UploadJob = {
   previewUrl: string | null; // small local preview (first image), null for a video-first post
   status: UploadStatus;
   progress: number; // 0-100, only meaningful while "uploading"
-  postId: string | null; // set when done
+  shortCode: string | null; // new post's short code, set when done
   error: string | null; // set when failed
 };
 
@@ -26,8 +26,8 @@ const uploadSlice = createSlice({
   name: "upload",
   initialState,
   reducers: {
-    uploadStarted: (s, a: PayloadAction<Omit<UploadJob, "status" | "progress" | "postId" | "error">>) => {
-      s.jobs.push({ ...a.payload, status: "uploading", progress: 0, postId: null, error: null });
+    uploadStarted: (s, a: PayloadAction<Omit<UploadJob, "status" | "progress" | "shortCode" | "error">>) => {
+      s.jobs.push({ ...a.payload, status: "uploading", progress: 0, shortCode: null, error: null });
     },
     uploadRestarted: (s, a: PayloadAction<string>) => {
       const j = find(s, a.payload);
@@ -41,9 +41,9 @@ const uploadSlice = createSlice({
       const j = find(s, a.payload);
       if (j) Object.assign(j, { status: "processing", progress: 100 });
     },
-    uploadDone: (s, a: PayloadAction<{ id: string; postId: string }>) => {
+    uploadDone: (s, a: PayloadAction<{ id: string; shortCode: string }>) => {
       const j = find(s, a.payload.id);
-      if (j) Object.assign(j, { status: "done", postId: a.payload.postId });
+      if (j) Object.assign(j, { status: "done", shortCode: a.payload.shortCode });
     },
     uploadFailed: (s, a: PayloadAction<{ id: string; error: string }>) => {
       const j = find(s, a.payload.id);

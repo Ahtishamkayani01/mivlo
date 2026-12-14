@@ -13,7 +13,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import { buttonStyles } from "@/components/ui/Button";
 import FollowButton from "@/components/user/FollowButton";
 import FollowListModal from "@/components/user/FollowListModal";
-import { formatCount } from "@/lib/utils";
+import { formatCount, postPath } from "@/lib/utils";
 
 function PostGrid({ username, isMe }: { username: string; isMe: boolean }) {
   const q = useGetUserPostsInfiniteQuery(username);
@@ -29,7 +29,7 @@ function PostGrid({ username, isMe }: { username: string; isMe: boolean }) {
     <>
       <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
         {posts.map((p) => (
-          <Link key={p.id} href={`/p/${p.id}`} className="group relative aspect-square overflow-hidden bg-surface">
+          <Link key={p.id} href={postPath(p)} className="group relative aspect-square overflow-hidden bg-surface">
             <Image src={p.imageUrl} alt={p.caption ?? "Post"} fill sizes="(max-width: 768px) 33vw, 300px" className="object-cover transition-transform group-hover:scale-105" />
             {/* corner icon like Instagram: play = video cover, stacked squares = carousel */}
             {(p.coverType === "VIDEO" || (p.mediaCount ?? 1) > 1) && (

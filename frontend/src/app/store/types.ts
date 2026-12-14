@@ -30,6 +30,7 @@ export type PostMedia = {
 
 export type Post = {
   id: string;
+  shortCode: string; // 8 chars, used in share links: /p/aZ3k9Qx2
   imageUrl: string; // cover: first slide, or its thumbnail for a video
   caption: string | null;
   authorId: string;
@@ -89,6 +90,7 @@ export type FollowUser = UserLite & { followedAt: string };
 
 export type SharedPost = {
   id: string;
+  shortCode: string;
   imageUrl: string;
   caption: string | null;
   author: UserLite;

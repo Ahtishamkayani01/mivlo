@@ -12,7 +12,7 @@ import Avatar from "@/components/ui/Avatar";
 import Spinner from "@/components/ui/Spinner";
 import LoadMore from "@/components/ui/LoadMore";
 import EmptyState from "@/components/ui/EmptyState";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn, postPath, timeAgo } from "@/lib/utils";
 
 function ShareItem({
   person,
@@ -42,7 +42,7 @@ function ShareItem({
         {message && <p className="mt-1.5 inline-block rounded-2xl rounded-tl-sm bg-accent-soft px-3 py-1.5 break-words">{message}</p>}
         {action && <div className="mt-1.5">{action}</div>}
       </div>
-      <Link href={`/p/${post.id}`} className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-surface" aria-label="Open post">
+      <Link href={postPath(post)} className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-surface" aria-label="Open post">
         <Image src={post.imageUrl} alt={post.caption ?? "Shared post"} fill sizes="56px" className="object-cover" />
       </Link>
     </li>

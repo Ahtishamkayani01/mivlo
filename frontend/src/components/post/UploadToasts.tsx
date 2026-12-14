@@ -68,8 +68,8 @@ function UploadCard({ job }: { job: UploadJob }) {
           </p>
           {job.status === "uploading" || job.status === "processing" ? (
             <p className="text-xs text-muted">You can keep browsing</p>
-          ) : job.status === "done" && job.postId ? (
-            <Link href={`/p/${job.postId}`} onClick={dismiss} className="text-xs font-semibold text-accent hover:underline">
+          ) : job.status === "done" && job.shortCode ? (
+            <Link href={`/p/${job.shortCode}`} onClick={dismiss} className="text-xs font-semibold text-accent hover:underline">
               View post
             </Link>
           ) : (

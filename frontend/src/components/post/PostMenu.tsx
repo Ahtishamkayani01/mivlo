@@ -9,10 +9,10 @@ import { showToast } from "@/app/store/slices/uiSlice";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
-import { LIMITS } from "@/lib/utils";
+import { LIMITS, postPath, postUrl } from "@/lib/utils";
 
 type Props = {
-  post: { id: string; authorId: string; caption: string | null };
+  post: { id: string; shortCode: string; authorId: string; caption: string | null };
   onDeleted?: () => void;
 };
 
@@ -40,7 +40,7 @@ export default function PostMenu({ post, onDeleted }: Props) {
 
   const copyLink = async () => {
     setOpen(false);
-    await navigator.clipboard.writeText(`${location.origin}/p/${post.id}`);
+    await navigator.clipboard.writeText(postUrl(post));
     dispatch(showToast("Link copied"));
   };
 
@@ -74,7 +74,7 @@ export default function PostMenu({ post, onDeleted }: Props) {
       </button>
       {open && (
         <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-line bg-bg py-1 shadow-lg">
-          <button className={item} onClick={() => { setOpen(false); router.push(`/p/${post.id}`); }}>Go to post</button>
+          <button className={item} onClick={() => { setOpen(false); router.push(postPath(post)); }}>Go to post</button>
           <button className={item} onClick={copyLink}>Copy link</button>
           {isMine && (
             <>
