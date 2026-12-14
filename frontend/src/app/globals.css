@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* dark mode = a "dark" class on <html> (set from the theme toggle, saved in localStorage) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- MIVLO colour scheme ---------- */
+:root {
+  --bg: #ffffff; /* App Background */
+  --surface: #faf8f9; /* Card Surface */
+  --text: #18111b; /* Primary Text */
+  --muted: #6e6273;
+  --border: #ece6ea;
+  --accent: #e11d74; /* Primary Accent */
+  --accent-hover: #c8155f;
+  --accent-soft: #fde7f0;
+  --g1: #f59e0b; /* Story Gradient */
+  --g2: #e11d74;
+  --g3: #7c3aed;
+  --danger: #dc2626;
+}
+
+.dark {
+  --bg: #0f0b12;
+  --surface: #1a1420;
+  --text: #faf8fc;
+  --muted: #a89caf;
+  --border: #2b2232;
+  --accent: #f43f8e;
+  --accent-hover: #f765a5;
+  --accent-soft: #3a1729;
+  --g1: #fbbf24;
+  --g2: #f43f8e;
+  --g3: #9333ea;
+  --danger: #f87171;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-g1: var(--g1);
+  --color-g2: var(--g2);
+  --color-g3: var(--g3);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* the story gradient (amber → pink → violet) */
+@utility bg-story {
+  background-image: linear-gradient(45deg, var(--g1), var(--g2) 55%, var(--g3));
+}
+@utility text-story {
+  background-image: linear-gradient(45deg, var(--g1), var(--g2) 55%, var(--g3));
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@utility animate-heart {
+  animation: heart-pop 0.3s ease-out;
+}
+
+/* "server is working" stripe in the upload progress bar */
+@keyframes upload-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
