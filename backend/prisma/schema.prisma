@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  username       String    @unique
+  password       String
+  name           String?
+  dateOfBirth    DateTime
+  bio            String?
+  avatarUrl      String?
+  avatarPublicId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  posts          Post[]
+  likes          Like[]
+  comments       Comment[]
+  following      Follow[]  @relation("Following")
+  followers      Follow[]  @relation("Followers")
+  sharesSent     Share[]   @relation("SharesSent")
+  sharesReceived Share[]   @relation("SharesReceived")
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+model Post {
+  id            String      @id @default(uuid())
+  imageUrl      String
+  caption       String?
+  authorId      String
+  author        User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  likes         Like[]
+  comments      Comment[]
+  shares        Share[]
+  postMedias    PostMedia[]
+
+  @@index([authorId])
+}
+
+model PostMedia {
+  id           String    @id @default(uuid())
+  postId       String
+  type         MediaType
+  url          String
+  publicId     String
+  thumbnailUrl String?
+  position     Int
+  post         Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, position])
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([postId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model Follow {
+  id          String   @id @default(uuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+model Share {
+  id         String   @id @default(uuid())
+  senderId   String
+  receiverId String
+  postId     String
+  message    String?
+  createdAt  DateTime @default(now())
+
+  sender   User @relation("SharesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("SharesReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+  post     Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([receiverId, createdAt])
+  @@index([senderId, createdAt])
+  @@index([postId])
+}
